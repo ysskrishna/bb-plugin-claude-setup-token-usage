@@ -31,7 +31,16 @@
     "category": "agents-and-providers",
     "screenshots": ["./docs/screenshots/marketplace-overview.png"]
   },
-  "files": ["dist", "src", "!src/**/*.test.*", "tsconfig.json", "README.md", "LICENSE"],
+  "files": [
+    "dist",
+    "src",
+    "!src/**/*.test.*",
+    "tsconfig.json",
+    "README.md",
+    "LICENSE",
+    "PLUGIN_OVERVIEW.md",
+    "docs/screenshots/marketplace-overview.png"
+  ],
   "scripts": {
     "prebuild": "node -e \"require('node:fs').rmSync('dist', { recursive: true, force: true })\"",
     "build": "bb plugin build",

@@ -20,22 +20,22 @@ With a setup token, bb's own Claude Code usage source cannot read plan usage. Cl
 | **No polling** | There is no timer. A check runs after a Claude Code turn finishes in any thread, and only if the last check is more than 10 minutes old. |
 | **Refresh button** | The card's Refresh button runs a check right away, at most once every 30 seconds. |
 | **Survives restarts** | The last reading is kept in plugin storage, so the card shows it after bb restarts without a new call. |
-| **Keeps the last good value** | If a check fails, the previous reading stays and the error is shown next to it. |
-| **Steps aside when not needed** | When Claude Code's own usage source works (a normal Claude login), the plugin publishes nothing. |
+| **Keeps the last good value** | If a check fails, the previous reading stays and "Last check failed" is shown next to it. A window whose reset time has passed is not shown with its old percent. |
+| **Steps aside when not needed** | The plugin only runs for a `claude setup-token` login. With a normal Claude login, an API key, Bedrock or Vertex it publishes nothing and makes no call. |
 
 ## How it works
 
-Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_day` windows. The plugin runs `claude -p` with the Haiku model and one turn, from a temporary directory, with no MCP servers, slash commands, session persistence or user and project settings, then reads those windows from the output. It uses `BB_CLAUDE_CODE_EXECUTABLE` when that is set.
+Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_day` windows. The plugin runs `claude -p` with the Haiku model and one turn, from a temporary directory, with no MCP servers, slash commands, session persistence or user and project settings, then reads those windows from the output. It finds `claude` on the machine's `PATH`, then in `~/.local/bin`.
 
-- **Token.** The setup token is a write-only value in bb's machine environment, so no plugin API can read it, and bb's plugin host does not receive it. The plugin therefore starts the call in a short-lived terminal session on bb's primary machine, which does receive it, and reads the result from files in a private temporary directory. If the token is visible to the plugin host, it runs the call directly. The plugin never reads, logs or stores the token.
-- **Terminal session.** A check briefly opens a terminal session on the machine and closes it when the call ends. It does not appear in the output of any thread.
-- **Timeout.** A check stops after 60 seconds.
-- **Duplicates.** A setup-token account has no account identity, so bb cannot merge this entry with the built-in Claude Code entry. The card shows both: bb's row explains that a setup token cannot read plan usage, and the Claude Usage row shows the limits.
+- **Token.** The setup token is a write-only value in bb's machine environment. The call runs in a small plugin host entry on the machine that holds the token: the machine the thread ran on after a turn, and bb's primary machine for Refresh. The plugin only runs when `CLAUDE_CODE_OAUTH_TOKEN` is present and starts with `sk-ant-oat`; otherwise it makes no call. It never reads, logs or stores the token.
+- **No terminal.** The call does not open a terminal session and does not appear in the output of any thread.
+- **Timeout.** A check stops after 30 seconds, inside the card's own 45 second refresh wait.
+- **Duplicates.** A setup-token account has no account identity, so bb cannot merge this entry with the built-in Claude Code entry. The card shows both: bb's row explains that a setup token cannot read plan usage, and this row carries a "Setup token" badge and shows the limits.
 
 ## Limits
 
 - The Provider usage card is part of bb's built-in Provider usage plugin. Claude Usage only shows up there while that plugin is enabled.
-- Reset times are shown as Claude reports them. A window that has already reset can show its old reset time until the next check.
+- Reset times are shown as Claude reports them. A window that has already reset is hidden until the next check.
 - Each check uses a small amount of Haiku usage from your Claude plan.
 - Other providers are not covered.
 

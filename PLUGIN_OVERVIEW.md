@@ -11,27 +11,27 @@ Code is signed in with a `claude setup-token` token.
   most once every 30 seconds.
 - **Saved readings.** The last result is kept in plugin storage, so the card
   shows it after bb restarts. If a check fails, the previous reading stays and
-  the error is shown next to it.
-- **No duplicate.** When Claude Code's own usage source works (a normal Claude
-  login), the plugin publishes nothing.
+  "Last check failed" is shown next to it. A window that has already reset is
+  hidden.
+- **Only for setup tokens.** With a normal Claude login, an API key, Bedrock or
+  Vertex the plugin publishes nothing and makes no call.
 
 ## How it works
 
 Every Claude reply carries the 5-hour and weekly limits. The plugin runs one
 tiny Haiku call, from a temporary directory with no MCP servers, slash commands,
 session persistence or user settings, and reads the limits from its output. A
-check stops after 60 seconds.
+check stops after 30 seconds.
 
 The setup token is a write-only value in bb's machine environment that plugins
-cannot read. The plugin starts the call in a short-lived terminal session on bb's
-primary machine, which receives the token, and reads the result from private
-temporary files. The plugin never reads, logs or stores the token.
+cannot read. The call runs in a small plugin host entry on the machine that holds the token,
+with no terminal session. The plugin never reads, logs or stores the token.
 
 ## Limits
 
 - The card belongs to bb's built-in Provider usage plugin, which must be enabled.
 - A setup-token account has no identity, so bb shows its own explanatory row next
-  to the Claude Usage row.
+  to the Claude Usage row, which carries a "Setup token" badge.
 - Reset times are shown as Claude reports them.
 - Each check uses a small amount of Haiku usage from your Claude plan.
 

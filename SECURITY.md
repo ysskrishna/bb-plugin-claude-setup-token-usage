@@ -19,10 +19,10 @@ is no guaranteed response time or bug bounty program.
 Claude Usage runs one small Claude Code call (`claude -p`, Haiku model, one turn)
 to read your 5-hour and weekly limits. It never reads, logs or stores your
 `claude setup-token` token. The token stays in bb's write-only machine
-environment, and the call that needs it runs in a short-lived terminal session
-on bb's primary machine. The call's output goes to files in a private temporary
-directory, which the plugin reads and deletes, so the token is not printed in a
-terminal. The only data kept in plugin storage is the last reading: the limit
+environment, and the call that needs it runs in a plugin host entry on the machine that
+holds it, only when the token is a setup token (`sk-ant-oat`). The host entry
+returns the call's output to the plugin and nothing else, and it removes the
+token from any error text. The only data kept in plugin storage is the last reading: the limit
 percentages, reset times, the time of the check and the last error message. The
 plugin makes no network requests of its own; the Claude Code call talks to
 Anthropic as it normally does.

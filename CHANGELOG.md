@@ -12,5 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A Claude entry in bb's Provider usage card with the 5-hour and weekly limits (percent used, reset time and last check) for Claude Code signed in with a `claude setup-token` token.
 - Automatic checks after a Claude Code turn finishes, at most one every 10 minutes and never on a timer.
 - Refresh from the card, at most one check every 30 seconds.
-- The last reading is saved in plugin storage and survives a bb restart. A failed check keeps the previous reading and shows the error.
-- The plugin publishes nothing when Claude Code's own usage source already works.
+- The last reading is saved in plugin storage and survives a bb restart. A failed check keeps the previous reading and shows "Last check failed" beside it. Windows past their reset time are hidden until the next check.
+- The plugin publishes nothing and makes no call unless Claude Code uses a setup token (`sk-ant-oat`) and bb's own usage source does not work.
+- The call runs in a plugin host entry with a 30 second timeout, on the thread's machine after a turn and on the primary machine for Refresh. No terminal session is created.
+- The row carries a "Setup token" badge so it differs from bb's own Claude Code row.

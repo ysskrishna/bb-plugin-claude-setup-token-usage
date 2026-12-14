@@ -22,13 +22,13 @@ plugin reacts to your real threads and makes real Haiku calls.
 
 ## How the token reaches the call
 
-`CLAUDE_CODE_OAUTH_TOKEN` lives in bb's write-only machine environment. Plugin
-code cannot read it and bb's plugin host does not receive it, but terminals,
-commands and agent turns on the machine do. The plugin checks `process.env` first and
-calls `claude` directly if the token is there. Otherwise it creates a terminal on the
-primary machine, runs `claude` with its output redirected into a private temporary
-directory, waits for the terminal to exit, reads the files and closes the terminal.
-Never print the environment or the token while working on this.
+`CLAUDE_CODE_OAUTH_TOKEN` lives in bb's write-only machine environment. The plugin
+server cannot read it, but the plugin host entry (`src/host.ts`) runs on the
+machine and receives it. The server asks the host entry two things: `inspect`
+(a boolean, is a setup token present) and `check` (run `claude` and return its
+output). The host entry runs `claude` with `execFile`, a 30 second timeout and kill, and
+refuses to run unless the token starts with `sk-ant-oat`. Never print the
+environment or the token while working on this.
 
 ## Layout
 
@@ -36,5 +36,6 @@ Never print the environment or the token while working on this.
 - `src/collector.ts`: the throttles, the in-flight check and the saved reading.
 - `src/usage.ts`: maps a reading to a `provider-usage.v1` result.
 - `src/contract.ts`: the `provider-usage.v1` RPC contract.
-- `src/server-claude.ts`: runs `claude`, directly or in a machine terminal.
+- `src/host-contract.ts`: the RPC contract between the server and the host entry.
+- `src/host.ts`: the host entry; `src/claude-run.ts` runs `claude` for it.
 - `src/server.ts`: wires events, storage and RPC handlers.

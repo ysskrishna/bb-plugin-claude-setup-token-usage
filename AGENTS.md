@@ -4,8 +4,8 @@
 
 Claude Usage publishes a `provider-usage.v1` source so bb's Provider usage card
 shows Claude's 5-hour and weekly limits when Claude Code is signed in with a
-`claude setup-token` token. bb owns the card, providers, terminals and the
-machine environment. Reuse those.
+`claude setup-token` token. bb owns the card, providers and the machine
+environment. Reuse those.
 
 Out of scope, do not build: other providers; cost tracking; a custom settings
 page or button (the card's Refresh already calls `getResource` with
@@ -20,8 +20,10 @@ screenshots use demo values only.
 - Server entry: `src/server.ts`. Pure modules live in `src/*.ts`:
   `parse.ts` (limit windows from stream-json), `collector.ts` (throttles and the
   saved reading), `usage.ts` (reading to card result) and `contract.ts` (RPC
-  schemas). Server-only modules are named `src/server-*.ts`. `biome.json`
-  enforces the boundaries.
+  schemas). `host-contract.ts` is the RPC contract between the server and the host
+  entry, `host.ts` is the host entry and `claude-run.ts` runs `claude` and is
+  imported only by the host entry. Server-only modules are named
+  `src/server-*.ts`. `biome.json` enforces the boundaries.
 - Decisions are pure functions with unit tests. The server only gathers facts
   from bb and applies the verdict.
 - Refresh policy: a finished Claude Code turn (`thread.idle`, `thread.failed`)
@@ -29,13 +31,16 @@ screenshots use demo values only.
   with `refresh: true` is throttled to 30 seconds; `refresh: false` serves the
   saved reading and never starts a call. A failed attempt counts toward the
   throttle. Keep the last good windows when a check fails.
-- The plugin lists no resource while bb's own Claude Code usage source works.
+- The plugin lists no resource and makes no call unless the machine holds a
+  `CLAUDE_CODE_OAUTH_TOKEN` that starts with `sk-ant-oat` and bb's own Claude Code
+  usage source does not work. Windows past `resetsAt` are not shown as current. A
+  failed refresh with windows left throws "Last check failed: ..." so the card
+  shows it beside the cached windows.
 - The call: `claude -p --model haiku --max-turns 1` from a temporary directory with
   `--strict-mcp-config`, `--disable-slash-commands`, `--no-session-persistence`
-  and `--setting-sources local`, hard timeout 60 seconds, executable from
-  `BB_CLAUDE_CODE_EXECUTABLE`. The token is write-only machine environment that the
-  plugin host lacks, so the call runs in a short-lived machine terminal with its
-  output redirected to a private temporary directory.
+  and `--setting-sources local`, through `execFile` with a 30 second timeout and
+  kill, inside the host entry (`src/host.ts`). The server picks the machine: the
+  thread's machine after a turn, the primary machine for Refresh. No terminals.
 - State is one KV row in plugin storage (`reading`). Changing a stored shape needs
   a parse that accepts the old one.
 - Keep `engines.bb` open-ended (`>=` the oldest tested bb) and the SDK pinned
