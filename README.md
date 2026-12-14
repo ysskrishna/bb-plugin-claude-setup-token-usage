@@ -10,7 +10,7 @@ A [BB](https://getbb.app) plugin that shows Claude's 5-hour and weekly limits in
 
 With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than 10 minutes.
 
-![Provider usage card with the Claude 5-hour and weekly limits](docs/screenshots/provider-usage-card.png)
+![Provider usage card with the Claude 5-hour and weekly limits](docs/screenshots/marketplace-overview.png)
 
 ## Features
 

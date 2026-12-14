@@ -24,9 +24,10 @@ Run `npx --no-install bb plugin publish --check` in the repository. It runs the 
 checks locally and flags listing problems. Without a release tag it reports only
 `no-release-tag`. Verify a fresh install from the public tag on a compatible BB version.
 
-The listing screenshot is `docs/screenshots/provider-usage-card.png`. Capture it from a bb with the
+The listing screenshot is `docs/screenshots/marketplace-overview.png`. Capture it from a bb with the
 built-in Provider usage plugin enabled and use real or demo percentages only, with no thread
-content, machine names or account details.
+content, machine names or account details. It must be at least 1200 px wide; see
+`docs/screenshots/README.md` for where it came from.
 
 ## Listing metadata
 

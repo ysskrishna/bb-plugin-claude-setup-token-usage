@@ -29,7 +29,7 @@
   "keywords": ["bb-plugin", "claude-code", "anthropic", "usage", "rate-limit", "setup-token"],
   "bbMarketplace": {
     "category": "agents-and-providers",
-    "screenshots": ["./docs/screenshots/provider-usage-card.png"]
+    "screenshots": ["./docs/screenshots/marketplace-overview.png"]
   },
   "files": ["dist", "src", "!src/**/*.test.*", "tsconfig.json", "README.md", "LICENSE"],
   "scripts": {
