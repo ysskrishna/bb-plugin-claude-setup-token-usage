@@ -1,0 +1,127 @@
+# Claude Usage
+
+[![CI](https://github.com/ysskrishna/bb-plugin-claude-usage/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/bb-plugin-claude-usage/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/ysskrishna/bb-plugin-claude-usage?label=release)](https://github.com/ysskrishna/bb-plugin-claude-usage/releases)
+[![BB Marketplace](https://img.shields.io/badge/BB-Marketplace-181717)](https://getbb.app/marketplace/claude-usage)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
+[![Author site](https://img.shields.io/badge/author-ysskrishna.space-informational)](https://ysskrishna.space)
+
+A [BB](https://getbb.app) plugin that shows Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code is signed in with a `claude setup-token` token.
+
+With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than 10 minutes.
+
+## Features
+
+| Feature | What it does |
+| --- | --- |
+| **5-hour and weekly limits** | Adds a Claude entry to the Provider usage card with the percent used, the reset time and when it was last checked. |
+| **No polling** | There is no timer. A check runs after a Claude Code turn finishes in any thread, and only if the last check is more than 10 minutes old. |
+| **Refresh button** | The card's Refresh button runs a check right away, at most once every 30 seconds. |
+| **Survives restarts** | The last reading is kept in plugin storage, so the card shows it after bb restarts without a new call. |
+| **Keeps the last good value** | If a check fails, the previous reading stays and the error is shown next to it. |
+| **Steps aside when not needed** | When Claude Code's own usage source works (a normal Claude login), the plugin publishes nothing. |
+
+## How it works
+
+Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_day` windows. The plugin runs `claude -p` with the Haiku model and one turn, from a temporary directory, with no MCP servers, slash commands, session persistence or user and project settings, then reads those windows from the output. It uses `BB_CLAUDE_CODE_EXECUTABLE` when that is set.
+
+- **Token.** The setup token is a write-only value in bb's machine environment, so no plugin API can read it, and bb's plugin host does not receive it. The plugin therefore starts the call in a short-lived terminal session on bb's primary machine, which does receive it, and reads the result from files in a private temporary directory. If the token is visible to the plugin host, it runs the call directly. The plugin never reads, logs or stores the token.
+- **Terminal session.** A check briefly opens a terminal session on the machine and closes it when the call ends. It does not appear in the output of any thread.
+- **Timeout.** A check stops after 60 seconds.
+- **Duplicates.** A setup-token account has no account identity, so bb cannot merge this entry with the built-in Claude Code entry. The card shows both: bb's row explains that a setup token cannot read plan usage, and the Claude Usage row shows the limits.
+
+## Limits
+
+- The Provider usage card is part of bb's built-in Provider usage plugin. Claude Usage only shows up there while that plugin is enabled.
+- Reset times are shown as Claude reports them. A window that has already reset can show its old reset time until the next check.
+- Each check uses a small amount of Haiku usage from your Claude plan.
+- Other providers are not covered.
+
+## Installation
+
+Requires **BB 0.52.0 or later**. The release badge above reflects published GitHub Releases.
+
+Install from [BB Marketplace](https://getbb.app/marketplace/claude-usage):
+
+```sh
+bb plugin install claude-usage
+```
+
+<details>
+<summary><b>Install from GitHub</b></summary>
+
+Install the stable release from [Releases](https://github.com/ysskrishna/bb-plugin-claude-usage/releases). Installing with a version range lets `bb plugin update` take new releases. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin.
+
+```sh
+bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-usage@semver:^1.0.0'
+```
+
+</details>
+
+BB shows the source for confirmation before installing it. The npm package is `bb-plugin-claude-usage`; the marketplace ID and runtime ID are `claude-usage`.
+
+<details>
+<summary><b>Track development</b></summary>
+
+```sh
+bb plugin install git:github.com/ysskrishna/bb-plugin-claude-usage@main
+```
+
+</details>
+
+## Development
+
+<details>
+<summary><b>Build and check</b></summary>
+
+```sh
+git clone https://github.com/ysskrishna/bb-plugin-claude-usage.git
+cd bb-plugin-claude-usage
+npm ci
+npm run check
+```
+
+The [development guide](docs/development.md) covers trying the plugin in your own bb. Tag-based releases follow [AGENTS.md](AGENTS.md#tag-based-releases).
+
+</details>
+
+## Project links
+
+- [Releases](https://github.com/ysskrishna/bb-plugin-claude-usage/releases) and [issues](https://github.com/ysskrishna/bb-plugin-claude-usage/issues)
+- [Security policy](SECURITY.md)
+- [BB Marketplace](https://getbb.app/marketplace/claude-usage) and [listing maintenance](docs/marketplace.md)
+
+## Built and maintained by
+
+Claude Usage is built and maintained by:
+
+| | Name | GitHub | Role |
+| --- | --- | --- | --- |
+| <img src="https://github.com/ysskrishna.png?size=120" width="60" height="60" alt="Y. Siva Sai Krishna"> | **Y. Siva Sai Krishna** | [@ysskrishna](https://github.com/ysskrishna) | Creator |
+
+## Changelog
+
+See [CHANGELOG](CHANGELOG.md) for release history and unreleased changes.
+
+## Support
+
+If you find this project helpful:
+
+- ⭐ Star the repository
+- 🐛 [Report issues](https://github.com/ysskrishna/bb-plugin-claude-usage/issues)
+- 🔀 Submit pull requests
+- 💝 [Sponsor on GitHub](https://github.com/sponsors/ysskrishna)
+
+## License
+
+MIT © [Y. Siva Sai Krishna](https://github.com/ysskrishna) - see [LICENSE](LICENSE) for details.
+
+---
+
+<p align="left">
+  <a href="https://github.com/ysskrishna">Author's GitHub</a> •
+  <a href="https://linkedin.com/in/ysskrishna">Author's LinkedIn</a> •
+  <a href="https://ysskrishna.space">Author's site</a> •
+  <a href="https://github.com/ysskrishna/bb-plugin-claude-usage/releases">Releases</a> •
+  <a href="https://github.com/ysskrishna/bb-plugin-claude-usage/issues">Report Issues</a>
+</p>
