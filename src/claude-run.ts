@@ -30,8 +30,21 @@ const CLAUDE_ARGS = [
   "local",
 ];
 
-/** True only for a setup token, so API-key and cloud-provider users never trigger a paid call. */
+/**
+ * Claude Code picks these ahead of the setup token, so with any of them set the
+ * call would be billed to that account or API key instead of reading plan limits.
+ */
+const OVERRIDING_AUTH = [
+  "CLAUDE_CODE_USE_BEDROCK",
+  "CLAUDE_CODE_USE_VERTEX",
+  "CLAUDE_CODE_USE_FOUNDRY",
+  "ANTHROPIC_AUTH_TOKEN",
+  "ANTHROPIC_API_KEY",
+] as const;
+
+/** True only when a setup token is what Claude Code will use, so no other login can run up a paid call. */
 export function hasSetupToken(env: NodeJS.ProcessEnv): boolean {
+  if (OVERRIDING_AUTH.some((name) => Boolean(env[name]))) return false;
   return Boolean(env.CLAUDE_CODE_OAUTH_TOKEN?.startsWith(SETUP_TOKEN_PREFIX));
 }
 
