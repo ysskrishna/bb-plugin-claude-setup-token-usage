@@ -26,26 +26,26 @@ function setup(options: { needed?: boolean; run?: () => Promise<string> } = {}) 
 describe("turn finished trigger", () => {
   it("checks once, then skips until ten minutes have passed", async () => {
     const { collector, run, advance } = setup();
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     advance(AUTO_REFRESH_MS - 1);
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     expect(run).toHaveBeenCalledTimes(1);
     advance(1);
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     expect(run).toHaveBeenCalledTimes(2);
   });
 
   it("does nothing when Claude Code's own usage already works", async () => {
     const { collector, run } = setup({ needed: false });
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     expect(run).not.toHaveBeenCalled();
   });
 
   it("counts a failed attempt toward the ten minutes", async () => {
     const { collector, run, advance } = setup({ run: async () => Promise.reject(new Error("boom")) });
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     advance(60_000);
-    await collector.onTurnCompleted();
+    await collector.onTurnCompleted(null);
     expect(run).toHaveBeenCalledTimes(1);
   });
 });

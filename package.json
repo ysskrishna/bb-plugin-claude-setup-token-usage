@@ -23,7 +23,8 @@
     "branding": {
       "icon": "Gauge"
     },
-    "server": "./src/server.ts"
+    "server": "./src/server.ts",
+    "host": "./src/host.ts"
   },
   "keywords": ["bb-plugin", "claude-code", "anthropic", "usage", "rate-limit", "setup-token"],
   "bbMarketplace": {
