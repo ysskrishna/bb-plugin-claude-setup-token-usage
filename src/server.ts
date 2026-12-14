@@ -2,7 +2,7 @@
 import { type BbPluginApi, experimental_PluginRpcRefusal as Refusal } from "@get-bb/plugin-sdk";
 import { createCollector, EMPTY_READING, type Reading } from "./collector";
 import { GET_RESOURCE, LIST_RESOURCES, usageContract } from "./contract";
-import { runClaude } from "./server-claude";
+import { runClaudeDirect, runClaudeOnHost } from "./server-claude";
 import { isClaudeTurn, PROVIDER_ID, RESOURCE_ID, RESOURCE_LABEL, toUsage } from "./usage";
 
 const READING_KEY = "reading";
@@ -27,8 +27,16 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
     return value;
   };
 
+  /** The token is not always in this process, so fall back to a bb terminal, which gets the machine environment. */
+  const runUsageCall = async (): Promise<string> => {
+    if (process.env.CLAUDE_CODE_OAUTH_TOKEN) return runClaudeDirect();
+    const { primaryHostId } = await bb.sdk.system.config();
+    if (!primaryHostId) throw new Error("No machine to run Claude on.");
+    return runClaudeOnHost(bb.sdk.terminals, primaryHostId);
+  };
+
   const collector = createCollector({
-    run: () => runClaude(),
+    run: runUsageCall,
     load: async () => (await bb.storage.kv.get<Reading>(READING_KEY)) ?? EMPTY_READING,
     save: (reading) => bb.storage.kv.set(READING_KEY, reading),
     needed,
