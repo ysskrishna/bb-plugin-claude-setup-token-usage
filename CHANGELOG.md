@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-15
+
 ### Added
 
 - A Claude entry in bb's Provider usage card with the 5-hour and weekly limits (percent used, reset time and last check) for Claude Code signed in with a `claude setup-token` token.
