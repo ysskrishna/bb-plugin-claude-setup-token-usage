@@ -1,0 +1,28 @@
+# Security policy
+
+## Supported versions
+
+Security fixes target the latest published stable release and `main`. Older
+releases and unmerged branches are not maintained separately.
+
+## Report a vulnerability
+
+Use [GitHub's private vulnerability reporting](https://github.com/ysskrishna/bb-plugin-claude-usage/security/advisories/new).
+Include the affected version or commit, reproduction steps, and likely impact.
+Do not post credentials, tokens, private conversations, or exploit details in public issues.
+
+The maintainer will review the report and coordinate a fix and disclosure. There
+is no guaranteed response time or bug bounty program.
+
+## Plugin access
+
+Claude Usage runs one small Claude Code call (`claude -p`, Haiku model, one turn)
+to read your 5-hour and weekly limits. It never reads, logs or stores your
+`claude setup-token` token. The token stays in bb's write-only machine
+environment, and the call that needs it runs in a short-lived terminal session
+on bb's primary machine. The call's output goes to files in a private temporary
+directory, which the plugin reads and deletes, so the token is not printed in a
+terminal. The only data kept in plugin storage is the last reading: the limit
+percentages, reset times, the time of the check and the last error message. The
+plugin makes no network requests of its own; the Claude Code call talks to
+Anthropic as it normally does.
