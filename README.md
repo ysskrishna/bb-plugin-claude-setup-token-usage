@@ -8,7 +8,7 @@
 
 A [BB](https://getbb.app) plugin that shows Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code is signed in with a `claude setup-token` token.
 
-With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Setup Token Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than 10 minutes.
+With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Setup Token Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than the interval you choose (10 minutes by default). You can turn automatic checks off and use the Refresh button only.
 
 ![Provider usage card with the Claude 5-hour and weekly limits](docs/screenshots/marketplace-overview.png)
 
@@ -17,8 +17,8 @@ With a setup token, bb's own Claude Code usage source cannot read plan usage. Cl
 | Feature | What it does |
 | --- | --- |
 | **5-hour and weekly limits** | Adds a Claude entry to the Provider usage card with the percent used, the reset time and when it was last checked. |
-| **No polling** | There is no timer. A check runs after a Claude Code turn finishes in any thread, and only if the last check is more than 10 minutes old. |
-| **Refresh button** | The card's Refresh button runs a check right away, at most once every 30 seconds. |
+| **No polling** | There is no timer. A check runs after a Claude Code turn finishes in any thread, and only if the last check is older than the interval you set (10 minutes by default). You can turn automatic checks off. |
+| **Refresh button** | The card's Refresh button runs a check right away, at most once every 30 seconds. It works whether automatic checks are on or off. |
 | **Survives restarts** | The last reading is kept in plugin storage, so the card shows it after bb restarts without a new call. |
 | **Keeps the last good value** | If a check fails, the previous reading stays and "Last check failed" is shown next to it. A window whose reset time has passed is not shown with its old percent. |
 | **Steps aside when not needed** | The plugin only runs for a `claude setup-token` login. With a normal Claude login, an API key, Bedrock or Vertex it publishes nothing and makes no call. |
@@ -31,6 +31,23 @@ Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_
 - **No terminal.** The call does not open a terminal session and does not appear in the output of any thread.
 - **Timeout.** A check stops after 30 seconds, inside the card's own 45 second refresh wait.
 - **Duplicates.** A setup-token account has no account identity, so bb cannot merge this entry with the built-in Claude Code entry. The card shows both: bb's row explains that a setup token cannot read plan usage, and this row carries a "Setup token" badge and shows the limits.
+
+## Settings
+
+Two settings control the automatic checks. Open Settings > Installed plugins > Claude Setup Token Usage, or use `bb plugin config`.
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| **Check automatically** (`autoRefresh`) | On | Check after a Claude Code turn finishes. Off: only the Refresh button checks, which saves the small Haiku cost of each automatic check. |
+| **Minutes between automatic checks** (`autoRefreshMinutes`) | 10 | The minimum gap between automatic checks, from 1 to 1440 minutes. A value that is missing or out of range counts as 10. |
+
+Checks still run only after a Claude Code turn finishes, never on a background timer, so the interval is a minimum gap and not a schedule. Changes apply to the next finished turn, with no restart. The Refresh button is unaffected by both settings and keeps its 30 second limit.
+
+```sh
+bb plugin config claude-setup-token-usage set autoRefresh false
+bb plugin config claude-setup-token-usage set autoRefreshMinutes 30
+bb plugin config claude-setup-token-usage unset autoRefreshMinutes
+```
 
 ## Limits
 

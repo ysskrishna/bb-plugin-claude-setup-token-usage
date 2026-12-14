@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-claude-setup-token-usage",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "description": "Show Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code uses a setup token.",
   "license": "MIT",

@@ -1,6 +1,7 @@
 // Claude Setup Token Usage: publishes plan limits for a `claude setup-token` login to the Provider usage card.
 import { type BbPluginApi, experimental_PluginRpcRefusal as Refusal } from "@get-bb/plugin-sdk";
-import { createCollector, EMPTY_READING, type Reading } from "./collector";
+import { z } from "zod";
+import { createCollector, DEFAULT_AUTO_MINUTES, EMPTY_READING, type Reading, resolveAutoRefresh } from "./collector";
 import { GET_RESOURCE, LIST_RESOURCES, usageContract } from "./contract";
 import { CHECK, hostContract, INSPECT } from "./host-contract";
 import { isClaudeTurn, PROVIDER_ID, RESOURCE_ID, RESOURCE_LABEL, refreshFailure, toUsage } from "./usage";
@@ -13,6 +14,23 @@ export const CHECK_TIMEOUT_MS = 30_000;
 const HOST_CALL_TIMEOUT_MS = CHECK_TIMEOUT_MS + 5_000;
 
 export default async function plugin(bb: BbPluginApi): Promise<void> {
+  const settings = bb.settings.define({
+    autoRefresh: {
+      type: "boolean",
+      label: "Check automatically",
+      description: "Check after a Claude Code turn finishes. Off: only the Refresh button checks.",
+      default: true,
+    },
+    autoRefreshMinutes: {
+      type: "number",
+      label: "Minutes between automatic checks",
+      description:
+        "Checks run only after a Claude Code turn finishes, never on a background timer, so this is the minimum gap between checks. 1 to 1440.",
+      default: DEFAULT_AUTO_MINUTES,
+      experimental_schema: z.number().int().min(1).max(1440),
+    },
+  });
+
   const host = bb.hosts.experimental_client({ contract: hostContract });
 
   const primaryHostId = async (): Promise<string> => {
@@ -85,6 +103,7 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
     load: async () => (await bb.storage.kv.get<Reading>(READING_KEY)) ?? EMPTY_READING,
     save: (reading) => bb.storage.kv.set(READING_KEY, reading),
     needed,
+    autoRefresh: async () => resolveAutoRefresh(await settings.get()),
     now: () => Date.now(),
     log: (message) => bb.log.info(message),
   });
