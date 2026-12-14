@@ -1,12 +1,22 @@
 import { describe, expect, it, vi } from "vitest";
-import { AUTO_REFRESH_MS, createCollector, EMPTY_READING, MANUAL_REFRESH_MS, type Reading } from "./collector";
+import {
+  type AutoRefresh,
+  createCollector,
+  DEFAULT_AUTO_MINUTES,
+  EMPTY_READING,
+  MANUAL_REFRESH_MS,
+  type Reading,
+  resolveAutoRefresh,
+} from "./collector";
+
+const MINUTE = 60_000;
 
 const REPLY = JSON.stringify({
   type: "rate_limit_event",
   rate_limit_info: { unifiedWindows: { five_hour: { utilization: 0.5, resetsAt: 1_800_000_000 } } },
 });
 
-function setup(options: { needed?: boolean; run?: () => Promise<string> } = {}) {
+function setup(options: { needed?: boolean; run?: () => Promise<string>; auto?: AutoRefresh } = {}) {
   let now = 1_000_000;
   let stored: Reading | undefined;
   const run = vi.fn(options.run ?? (async () => REPLY));
@@ -17,6 +27,7 @@ function setup(options: { needed?: boolean; run?: () => Promise<string> } = {}) 
       stored = reading;
     },
     needed: async () => options.needed ?? true,
+    autoRefresh: async () => options.auto ?? { enabled: true, minutes: DEFAULT_AUTO_MINUTES },
     now: () => now,
     log: () => {},
   });
@@ -27,12 +38,31 @@ describe("turn finished trigger", () => {
   it("checks once, then skips until ten minutes have passed", async () => {
     const { collector, run, advance } = setup();
     await collector.onTurnCompleted();
-    advance(AUTO_REFRESH_MS - 1);
+    advance(10 * MINUTE - 1);
     await collector.onTurnCompleted();
     expect(run).toHaveBeenCalledTimes(1);
     advance(1);
     await collector.onTurnCompleted();
     expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("honours a custom interval", async () => {
+    const { collector, run, advance } = setup({ auto: { enabled: true, minutes: 1 } });
+    await collector.onTurnCompleted();
+    advance(MINUTE - 1);
+    await collector.onTurnCompleted();
+    expect(run).toHaveBeenCalledTimes(1);
+    advance(1);
+    await collector.onTurnCompleted();
+    expect(run).toHaveBeenCalledTimes(2);
+  });
+
+  it("makes no call when automatic checks are off, while Refresh still checks", async () => {
+    const { collector, run } = setup({ auto: { enabled: false, minutes: 10 } });
+    await collector.onTurnCompleted();
+    expect(run).not.toHaveBeenCalled();
+    await collector.refresh();
+    expect(run).toHaveBeenCalledTimes(1);
   });
 
   it("does nothing when Claude Code's own usage already works", async () => {
@@ -48,6 +78,23 @@ describe("turn finished trigger", () => {
     await collector.onTurnCompleted();
     expect(run).toHaveBeenCalledTimes(1);
   });
+});
+
+describe("resolveAutoRefresh", () => {
+  it("keeps valid settings", () => {
+    expect(resolveAutoRefresh({ autoRefresh: false, autoRefreshMinutes: 30 })).toEqual({ enabled: false, minutes: 30 });
+    expect(resolveAutoRefresh({ autoRefresh: true, autoRefreshMinutes: 1440 })).toEqual({
+      enabled: true,
+      minutes: 1440,
+    });
+  });
+
+  it.each([undefined, null, "5", Number.NaN, 0, -3, 1441, Number.POSITIVE_INFINITY])(
+    "falls back to 10 minutes for %s",
+    (minutes) => {
+      expect(resolveAutoRefresh({ autoRefreshMinutes: minutes })).toEqual({ enabled: true, minutes: 10 });
+    },
+  );
 });
 
 describe("refresh", () => {

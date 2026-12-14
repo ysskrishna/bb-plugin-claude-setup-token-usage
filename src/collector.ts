@@ -3,8 +3,10 @@
 import type { UsageWindow } from "./parse";
 import { parseRateLimitWindows } from "./parse";
 
-/** A finished Claude turn refreshes at most this often. */
-export const AUTO_REFRESH_MS = 10 * 60_000;
+/** Default minutes between automatic checks, also the fallback for an unusable setting. */
+export const DEFAULT_AUTO_MINUTES = 10;
+const MIN_AUTO_MINUTES = 1;
+const MAX_AUTO_MINUTES = 1440;
 /** The card's Refresh button refreshes at most this often. */
 export const MANUAL_REFRESH_MS = 30_000;
 
@@ -21,6 +23,22 @@ export interface Reading {
 
 export const EMPTY_READING: Reading = { version: 1, lastAttemptAt: null, observedAt: null, windows: [], error: null };
 
+export interface AutoRefresh {
+  enabled: boolean;
+  minutes: number;
+}
+
+/** Turns the raw plugin settings into a safe policy: anything unusable falls back to the default. */
+export function resolveAutoRefresh(raw: { autoRefresh?: unknown; autoRefreshMinutes?: unknown }): AutoRefresh {
+  const minutes = raw.autoRefreshMinutes;
+  const valid =
+    typeof minutes === "number" &&
+    Number.isFinite(minutes) &&
+    minutes >= MIN_AUTO_MINUTES &&
+    minutes <= MAX_AUTO_MINUTES;
+  return { enabled: raw.autoRefresh !== false, minutes: valid ? minutes : DEFAULT_AUTO_MINUTES };
+}
+
 interface CollectorDeps {
   /** Runs the Claude call on the primary machine and returns its stream-json stdout. Rejects with a message safe to show. */
   run(): Promise<string>;
@@ -28,6 +46,8 @@ interface CollectorDeps {
   save(reading: Reading): Promise<void>;
   /** Whether the primary machine uses a setup token that bb cannot read usage for, so this plugin has work to do. */
   needed(): Promise<boolean>;
+  /** The automatic-check settings, read fresh on every finished turn. */
+  autoRefresh(): Promise<AutoRefresh>;
   now(): number;
   log(message: string): void;
 }
@@ -72,12 +92,17 @@ export function createCollector(deps: CollectorDeps) {
   return {
     read,
 
-    /** A Claude Code turn finished on the primary machine. Checks only when the last check is older than ten minutes. */
+    /** A Claude Code turn finished on the primary machine. Checks only when automatic checks are on and the last check is older than the chosen interval. */
     async onTurnCompleted(): Promise<void> {
+      const auto = await deps.autoRefresh();
+      if (!auto.enabled) {
+        deps.log("turn finished: automatic checks are off, skipped");
+        return;
+      }
       const reading = await read();
       const now = deps.now();
-      if (!isOlderThan(reading.lastAttemptAt, now, AUTO_REFRESH_MS)) {
-        deps.log("turn finished: last usage check is under 10 minutes old, skipped");
+      if (!isOlderThan(reading.lastAttemptAt, now, auto.minutes * 60_000)) {
+        deps.log(`turn finished: last usage check is under ${auto.minutes} minutes old, skipped`);
         return;
       }
       if (!(await deps.needed())) {
