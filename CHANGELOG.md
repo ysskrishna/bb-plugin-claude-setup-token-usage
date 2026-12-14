@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-15
+
+### Added
+
+- A "Check automatically" setting. Turn it off to check only with the Refresh button, which saves the small Haiku cost of each automatic check.
+- A "Minutes between automatic checks" setting, from 1 to 1440 minutes (default 10). Checks still run only after a Claude Code turn finishes, so this is the minimum gap between checks. A missing or invalid value counts as 10.
+- Both settings apply to the next finished turn with no restart. Refresh keeps working, at most once every 30 seconds, whatever the settings are.
+
 ## [1.0.0] - 2026-12-15
 
 ### Added
