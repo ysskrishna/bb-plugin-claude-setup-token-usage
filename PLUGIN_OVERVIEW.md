@@ -6,7 +6,8 @@ Code is signed in with a `claude setup-token` token.
 - **A Claude entry in the Provider usage card** with the 5-hour and weekly
   windows: percent used, reset time, and when the limits were last checked.
 - **No polling.** A check runs after a Claude Code turn finishes in any thread,
-  and only if the last check is more than 10 minutes old.
+  and only if the last check is older than the interval you set (10 minutes by
+  default). You can turn automatic checks off and use Refresh only.
 - **Refresh on demand.** The card's Refresh button runs a check right away, at
   most once every 30 seconds.
 - **Saved readings.** The last result is kept in plugin storage, so the card

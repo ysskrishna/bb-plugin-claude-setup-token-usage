@@ -13,7 +13,7 @@ plugin reacts to your real threads and makes real Haiku calls.
 ## Trying it
 
 - `bb plugin logs claude-setup-token-usage` shows each check: why it started, why it was skipped
-  (the 10 minute and 30 second throttles) and the result.
+  (the automatic interval, automatic checks being off, and the 30 second throttle) and the result.
 - `bb plugin rpc call claude-setup-token-usage provider-usage.v1.listResources` lists the entry, and
   `bb plugin rpc call claude-setup-token-usage provider-usage.v1.getResource` with
   `{"resourceId":"claude-code-setup-token","refresh":true}` runs a check on demand.

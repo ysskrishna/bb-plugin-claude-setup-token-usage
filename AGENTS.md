@@ -27,7 +27,8 @@ screenshots use demo values only.
 - Decisions are pure functions with unit tests. The server only gathers facts
   from bb and applies the verdict.
 - Refresh policy: a finished Claude Code turn (`thread.idle`, `thread.failed`)
-  starts a check only when the last attempt is over 10 minutes old; `getResource`
+  starts a check only when `autoRefresh` is on and the last attempt is older than
+  `autoRefreshMinutes` (default 10, 1 to 1440, read on every turn, bad values fall back to 10); `getResource`
   with `refresh: true` is throttled to 30 seconds; `refresh: false` serves the
   saved reading and never starts a call. A failed attempt counts toward the
   throttle. Keep the last good windows when a check fails.
