@@ -44,9 +44,17 @@ export function toUsage(reading: Reading, now: number) {
 
 /**
  * A failed refresh with windows still worth showing. The `ok` shape has no
- * message field, so the failure is raised instead; the card keeps the last
- * windows and shows the message beside them.
+ * message field, and a thrown error is replaced by a generic message, so the
+ * failure is returned as an `error` result: the card keeps the windows it
+ * already holds and shows this message beside them.
  */
-export function refreshFailure(reading: Reading, now: number): string | null {
-  return reading.error && currentWindows(reading, now).length > 0 ? `Last check failed: ${reading.error}` : null;
+export function refreshFailure(reading: Reading, now: number) {
+  if (!reading.error || currentWindows(reading, now).length === 0) return null;
+  return {
+    status: "error" as const,
+    plan: null,
+    accountEmail: null,
+    planLabel: null,
+    message: `Last check failed: ${reading.error}`,
+  };
 }

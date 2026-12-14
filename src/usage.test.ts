@@ -38,9 +38,9 @@ describe("toUsage", () => {
     expect(toUsage({ ...reading, windows: [stale] }, NOW)).toMatchObject({ status: "error", message: RESET_MESSAGE });
   });
 
-  it("reports a failed refresh as a message, never in the plan badge", () => {
+  it("reports a failed refresh as an error result with the reason, never in the plan badge", () => {
     const reading = { ...EMPTY_READING, windows: [window], observedAt: 1, error: "timed out" };
-    expect(refreshFailure(reading, NOW)).toBe("Last check failed: timed out");
+    expect(refreshFailure(reading, NOW)).toMatchObject({ status: "error", message: "Last check failed: timed out" });
     expect(toUsage(reading, NOW)).toMatchObject({ planLabel: PLAN_BADGE });
     expect(refreshFailure({ ...reading, windows: [] }, NOW)).toBeNull();
     expect(toUsage({ ...reading, windows: [] }, NOW)).toMatchObject({ status: "error", message: "timed out" });

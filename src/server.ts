@@ -130,9 +130,8 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
         // refresh:false is polled by the card on focus and on a timer, so it must never start Claude.
         const reading = refresh ? await collector.refresh() : await collector.read();
         const now = Date.now();
-        const failure = refresh ? refreshFailure(reading, now) : null;
-        if (failure) throw new Error(failure);
-        return { accountKey: null, observedAt: reading.observedAt, usage: toUsage(reading, now) };
+        const usage = (refresh ? refreshFailure(reading, now) : null) ?? toUsage(reading, now);
+        return { accountKey: null, observedAt: reading.observedAt, usage };
       },
     },
     {
