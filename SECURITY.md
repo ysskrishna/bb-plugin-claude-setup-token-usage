@@ -7,7 +7,7 @@ releases and unmerged branches are not maintained separately.
 
 ## Report a vulnerability
 
-Use [GitHub's private vulnerability reporting](https://github.com/ysskrishna/bb-plugin-claude-usage/security/advisories/new).
+Use [GitHub's private vulnerability reporting](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/security/advisories/new).
 Include the affected version or commit, reproduction steps, and likely impact.
 Do not post credentials, tokens, private conversations, or exploit details in public issues.
 
@@ -16,7 +16,7 @@ is no guaranteed response time or bug bounty program.
 
 ## Plugin access
 
-Claude Usage runs one small Claude Code call (`claude -p`, Haiku model, one turn)
+Claude Setup Token Usage runs one small Claude Code call (`claude -p`, Haiku model, one turn)
 to read your 5-hour and weekly limits. It never reads, logs or stores your
 `claude setup-token` token. The token stays in bb's write-only machine
 environment, and the call that needs it runs in a plugin host entry on the machine that

@@ -1,5 +1,5 @@
 {
-  "name": "bb-plugin-claude-usage",
+  "name": "bb-plugin-claude-setup-token-usage",
   "version": "1.0.0",
   "type": "module",
   "description": "Show Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code uses a setup token.",
@@ -7,18 +7,18 @@
   "author": "YSS Krishna",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ysskrishna/bb-plugin-claude-usage.git"
+    "url": "git+https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage.git"
   },
-  "homepage": "https://github.com/ysskrishna/bb-plugin-claude-usage#readme",
+  "homepage": "https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage#readme",
   "bugs": {
-    "url": "https://github.com/ysskrishna/bb-plugin-claude-usage/issues"
+    "url": "https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/issues"
   },
   "engines": {
     "bb": ">=0.52.0",
     "bbPluginSdk": ">=0.6.255"
   },
   "bb": {
-    "name": "Claude Usage",
+    "name": "Claude Setup Token Usage",
     "description": "Show Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code uses a setup token.",
     "branding": {
       "icon": "Gauge"

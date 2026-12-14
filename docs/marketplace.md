@@ -1,9 +1,9 @@
 # BB Marketplace listing
 
-Claude Usage is published to [BB Marketplace](https://getbb.app/marketplace/claude-usage) from this
+Claude Setup Token Usage is published to [BB Marketplace](https://getbb.app/marketplace/claude-setup-token-usage) from this
 repository: no pull request to [get-bb/marketplace](https://github.com/get-bb/marketplace#get-listed) is needed.
 
-Install from the listing with `bb plugin install claude-usage`.
+Install from the listing with `bb plugin install claude-setup-token-usage`.
 
 ## How a release reaches the marketplace
 
@@ -16,7 +16,7 @@ Install from the listing with `bb plugin install claude-usage`.
    available to users on the next crawl. There is no range to bump and no registry entry to edit.
 4. After the next crawl, check this plugin's verdict in
    [report.json](https://getbb.app/marketplace/v1/index/v1/report.json). Look for the
-   `github:ysskrishna/bb-plugin-claude-usage` source with status `listed`, the new version, and no warnings.
+   `github:ysskrishna/bb-plugin-claude-setup-token-usage` source with status `listed`, the new version, and no warnings.
 
 ## Before releasing
 
@@ -33,5 +33,5 @@ content, machine names or account details. It must be at least 1200 px wide; see
 
 The category is set in `package.json` as `bbMarketplace.category`
 (`agents-and-providers`). Category IDs come from the registry's `marketplace.base.json`; an unknown key in
-`bbMarketplace` is an error. The listing id is `claude-usage`, the package name without a
+`bbMarketplace` is an error. The listing id is `claude-setup-token-usage`, the package name without a
 scope and without a `bb-plugin-` prefix.

@@ -15,7 +15,7 @@ try {
       "plugin",
       "rpc",
       "call",
-      "claude-usage",
+      "claude-setup-token-usage",
       method,
       "--input-file",
       file,

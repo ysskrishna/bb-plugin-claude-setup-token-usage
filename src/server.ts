@@ -1,4 +1,4 @@
-// Claude Usage: publishes plan limits for a `claude setup-token` login to the Provider usage card.
+// Claude Setup Token Usage: publishes plan limits for a `claude setup-token` login to the Provider usage card.
 import { type BbPluginApi, experimental_PluginRpcRefusal as Refusal } from "@get-bb/plugin-sdk";
 import { createCollector, EMPTY_READING, type Reading } from "./collector";
 import { GET_RESOURCE, LIST_RESOURCES, usageContract } from "./contract";

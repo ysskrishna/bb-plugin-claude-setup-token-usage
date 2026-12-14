@@ -1,8 +1,8 @@
-# Working in Claude Usage
+# Working in Claude Setup Token Usage
 
 ## Scope
 
-Claude Usage publishes a `provider-usage.v1` source so bb's Provider usage card
+Claude Setup Token Usage publishes a `provider-usage.v1` source so bb's Provider usage card
 shows Claude's 5-hour and weekly limits when Claude Code is signed in with a
 `claude setup-token` token. bb owns the card, providers and the machine
 environment. Reuse those.
@@ -45,8 +45,8 @@ screenshots use demo values only.
   a parse that accepts the old one.
 - Keep `engines.bb` open-ended (`>=` the oldest tested bb) and the SDK pinned
   exactly.
-- The display name is Claude Usage. The npm package is `bb-plugin-claude-usage`.
-  The marketplace ID and the runtime ID are `claude-usage`.
+- The display name is Claude Setup Token Usage. The npm package is `bb-plugin-claude-setup-token-usage`.
+  The marketplace ID and the runtime ID are `claude-setup-token-usage`.
 
 ## Checks and changes
 

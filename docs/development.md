@@ -5,17 +5,17 @@ npm ci
 npm run check   # lint, format, Knip, types, unit tests, script tests, build
 ```
 
-Install your working copy into BB with `bb plugin install /path/to/bb-plugin-claude-usage --yes`,
-then `bb plugin build` and `bb plugin reload claude-usage` after each change, or run
+Install your working copy into BB with `bb plugin install /path/to/bb-plugin-claude-setup-token-usage --yes`,
+then `bb plugin build` and `bb plugin reload claude-setup-token-usage` after each change, or run
 `bb plugin dev .` to rebuild and reload on every save. This is your real BB: the
 plugin reacts to your real threads and makes real Haiku calls.
 
 ## Trying it
 
-- `bb plugin logs claude-usage` shows each check: why it started, why it was skipped
+- `bb plugin logs claude-setup-token-usage` shows each check: why it started, why it was skipped
   (the 10 minute and 30 second throttles) and the result.
-- `bb plugin rpc call claude-usage provider-usage.v1.listResources` lists the entry, and
-  `bb plugin rpc call claude-usage provider-usage.v1.getResource` with
+- `bb plugin rpc call claude-setup-token-usage provider-usage.v1.listResources` lists the entry, and
+  `bb plugin rpc call claude-setup-token-usage provider-usage.v1.getResource` with
   `{"resourceId":"claude-code-setup-token","refresh":true}` runs a check on demand.
 - `bb settings usage` reads only bb's core sources, so it never shows this plugin's entry.
   The Provider usage card does, and only while bb's built-in Provider usage plugin is enabled.

@@ -31,12 +31,12 @@ with no terminal session. The plugin never reads, logs or stores the token.
 
 - The card belongs to bb's built-in Provider usage plugin, which must be enabled.
 - A setup-token account has no identity, so bb shows its own explanatory row next
-  to the Claude Usage row, which carries a "Setup token" badge.
+  to the Claude Setup Token Usage row, which carries a "Setup token" badge.
 - Reset times are shown as Claude reports them.
 - Each check uses a small amount of Haiku usage from your Claude plan.
 
 ## Requirements
 
-BB 0.52.0 or later. The npm package is `bb-plugin-claude-usage`; the marketplace
-ID and runtime ID are `claude-usage`. For installation and release status, see the
-[project README](https://github.com/ysskrishna/bb-plugin-claude-usage#readme).
+BB 0.52.0 or later. The npm package is `bb-plugin-claude-setup-token-usage`; the marketplace
+ID and runtime ID are `claude-setup-token-usage`. For installation and release status, see the
+[project README](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage#readme).

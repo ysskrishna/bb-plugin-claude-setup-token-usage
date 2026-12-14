@@ -1,14 +1,14 @@
-# Claude Usage
+# Claude Setup Token Usage
 
-[![CI](https://github.com/ysskrishna/bb-plugin-claude-usage/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/bb-plugin-claude-usage/actions/workflows/ci.yml)
-[![GitHub release](https://img.shields.io/github/v/release/ysskrishna/bb-plugin-claude-usage?label=release)](https://github.com/ysskrishna/bb-plugin-claude-usage/releases)
-[![BB Marketplace](https://img.shields.io/badge/BB-Marketplace-181717)](https://getbb.app/marketplace/claude-usage)
+[![CI](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/actions/workflows/ci.yml)
+[![GitHub release](https://img.shields.io/github/v/release/ysskrishna/bb-plugin-claude-setup-token-usage?label=release)](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases)
+[![BB Marketplace](https://img.shields.io/badge/BB-Marketplace-181717)](https://getbb.app/marketplace/claude-setup-token-usage)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Author site](https://img.shields.io/badge/author-ysskrishna.space-informational)](https://ysskrishna.space)
 
 A [BB](https://getbb.app) plugin that shows Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code is signed in with a `claude setup-token` token.
 
-With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than 10 minutes.
+With a setup token, bb's own Claude Code usage source cannot read plan usage. Claude Setup Token Usage fills the gap with one tiny Haiku call, only after a Claude Code turn finishes and only when the last check is older than 10 minutes.
 
 ![Provider usage card with the Claude 5-hour and weekly limits](docs/screenshots/marketplace-overview.png)
 
@@ -34,7 +34,7 @@ Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_
 
 ## Limits
 
-- The Provider usage card is part of bb's built-in Provider usage plugin. Claude Usage only shows up there while that plugin is enabled.
+- The Provider usage card is part of bb's built-in Provider usage plugin. Claude Setup Token Usage only shows up there while that plugin is enabled.
 - Reset times are shown as Claude reports them. A window that has already reset is hidden until the next check.
 - Each check uses a small amount of Haiku usage from your Claude plan.
 - Other providers are not covered.
@@ -43,30 +43,30 @@ Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_
 
 Requires **BB 0.52.0 or later**. The release badge above reflects published GitHub Releases.
 
-Install from [BB Marketplace](https://getbb.app/marketplace/claude-usage):
+Install from [BB Marketplace](https://getbb.app/marketplace/claude-setup-token-usage):
 
 ```sh
-bb plugin install claude-usage
+bb plugin install claude-setup-token-usage
 ```
 
 <details>
 <summary><b>Install from GitHub</b></summary>
 
-Install the stable release from [Releases](https://github.com/ysskrishna/bb-plugin-claude-usage/releases). Installing with a version range lets `bb plugin update` take new releases. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin.
+Install the stable release from [Releases](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases). Installing with a version range lets `bb plugin update` take new releases. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin.
 
 ```sh
-bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-usage@semver:^1.0.0'
+bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@semver:^1.0.0'
 ```
 
 </details>
 
-BB shows the source for confirmation before installing it. The npm package is `bb-plugin-claude-usage`; the marketplace ID and runtime ID are `claude-usage`.
+BB shows the source for confirmation before installing it. The npm package is `bb-plugin-claude-setup-token-usage`; the marketplace ID and runtime ID are `claude-setup-token-usage`.
 
 <details>
 <summary><b>Track development</b></summary>
 
 ```sh
-bb plugin install git:github.com/ysskrishna/bb-plugin-claude-usage@main
+bb plugin install git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@main
 ```
 
 </details>
@@ -77,8 +77,8 @@ bb plugin install git:github.com/ysskrishna/bb-plugin-claude-usage@main
 <summary><b>Build and check</b></summary>
 
 ```sh
-git clone https://github.com/ysskrishna/bb-plugin-claude-usage.git
-cd bb-plugin-claude-usage
+git clone https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage.git
+cd bb-plugin-claude-setup-token-usage
 npm ci
 npm run check
 ```
@@ -89,13 +89,13 @@ The [development guide](docs/development.md) covers trying the plugin in your ow
 
 ## Project links
 
-- [Releases](https://github.com/ysskrishna/bb-plugin-claude-usage/releases) and [issues](https://github.com/ysskrishna/bb-plugin-claude-usage/issues)
+- [Releases](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases) and [issues](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/issues)
 - [Security policy](SECURITY.md)
-- [BB Marketplace](https://getbb.app/marketplace/claude-usage) and [listing maintenance](docs/marketplace.md)
+- [BB Marketplace](https://getbb.app/marketplace/claude-setup-token-usage) and [listing maintenance](docs/marketplace.md)
 
 ## Built and maintained by
 
-Claude Usage is built and maintained by:
+Claude Setup Token Usage is built and maintained by:
 
 | | Name | GitHub | Role |
 | --- | --- | --- | --- |
@@ -110,7 +110,7 @@ See [CHANGELOG](CHANGELOG.md) for release history and unreleased changes.
 If you find this project helpful:
 
 - ⭐ Star the repository
-- 🐛 [Report issues](https://github.com/ysskrishna/bb-plugin-claude-usage/issues)
+- 🐛 [Report issues](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/issues)
 - 🔀 Submit pull requests
 - 💝 [Sponsor on GitHub](https://github.com/sponsors/ysskrishna)
 
@@ -124,6 +124,6 @@ MIT © [Y. Siva Sai Krishna](https://github.com/ysskrishna) - see [LICENSE](LICE
   <a href="https://github.com/ysskrishna">Author's GitHub</a> •
   <a href="https://linkedin.com/in/ysskrishna">Author's LinkedIn</a> •
   <a href="https://ysskrishna.space">Author's site</a> •
-  <a href="https://github.com/ysskrishna/bb-plugin-claude-usage/releases">Releases</a> •
-  <a href="https://github.com/ysskrishna/bb-plugin-claude-usage/issues">Report Issues</a>
+  <a href="https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases">Releases</a> •
+  <a href="https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/issues">Report Issues</a>
 </p>
