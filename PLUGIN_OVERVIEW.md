@@ -24,7 +24,7 @@ session persistence or user settings, and reads the limits from its output. A
 check stops after 30 seconds.
 
 The setup token is a write-only value in bb's machine environment that plugins
-cannot read. The call runs in a small plugin host entry on the machine that holds the token,
+cannot read. The call runs in a small plugin host entry on bb's primary machine,
 with no terminal session. The plugin never reads, logs or stores the token.
 
 ## Limits

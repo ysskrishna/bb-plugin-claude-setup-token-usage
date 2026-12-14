@@ -39,8 +39,9 @@ screenshots use demo values only.
 - The call: `claude -p --model haiku --max-turns 1` from a temporary directory with
   `--strict-mcp-config`, `--disable-slash-commands`, `--no-session-persistence`
   and `--setting-sources local`, through `execFile` with a 30 second timeout and
-  kill, inside the host entry (`src/host.ts`). The server picks the machine: the
-  thread's machine after a turn, the primary machine for Refresh. No terminals.
+  kill, inside the host entry (`src/host.ts`). The call, the
+  built-in usage lookup and the one published resource are all scoped to the primary
+  machine; a turn on another machine triggers nothing. No terminals.
 - State is one KV row in plugin storage (`reading`). Changing a stored shape needs
   a parse that accepts the old one.
 - Keep `engines.bb` open-ended (`>=` the oldest tested bb) and the SDK pinned

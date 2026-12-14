@@ -27,7 +27,7 @@ With a setup token, bb's own Claude Code usage source cannot read plan usage. Cl
 
 Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_day` windows. The plugin runs `claude -p` with the Haiku model and one turn, from a temporary directory, with no MCP servers, slash commands, session persistence or user and project settings, then reads those windows from the output. It finds `claude` on the machine's `PATH`, then in `~/.local/bin`.
 
-- **Token.** The setup token is a write-only value in bb's machine environment. The call runs in a small plugin host entry on the machine that holds the token: the machine the thread ran on after a turn, and bb's primary machine for Refresh. The plugin only runs when `CLAUDE_CODE_OAUTH_TOKEN` is present and starts with `sk-ant-oat`; otherwise it makes no call. It never reads, logs or stores the token.
+- **Token.** The setup token is a write-only value in bb's machine environment. The call runs in a small plugin host entry on bb's primary machine, the only machine this plugin checks. The plugin only runs when `CLAUDE_CODE_OAUTH_TOKEN` is present and starts with `sk-ant-oat`, and none of `CLAUDE_CODE_USE_BEDROCK`, `CLAUDE_CODE_USE_VERTEX`, `CLAUDE_CODE_USE_FOUNDRY`, `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_API_KEY` is set, because Claude Code uses those ahead of the setup token; otherwise it makes no call. It never reads, logs or stores the token.
 - **No terminal.** The call does not open a terminal session and does not appear in the output of any thread.
 - **Timeout.** A check stops after 30 seconds, inside the card's own 45 second refresh wait.
 - **Duplicates.** A setup-token account has no account identity, so bb cannot merge this entry with the built-in Claude Code entry. The card shows both: bb's row explains that a setup token cannot read plan usage, and this row carries a "Setup token" badge and shows the limits.
@@ -35,6 +35,7 @@ Every Claude reply carries a `rate_limit_event` with the `five_hour` and `seven_
 ## Limits
 
 - The Provider usage card is part of bb's built-in Provider usage plugin. Claude Setup Token Usage only shows up there while that plugin is enabled.
+- Only the primary machine is checked. The card shows one entry, for that machine. A Claude Code turn on another machine does not trigger a check, and Refresh always reads the primary machine's limits.
 - Reset times are shown as Claude reports them. A window that has already reset is hidden until the next check.
 - Each check uses a small amount of Haiku usage from your Claude plan.
 - Other providers are not covered.

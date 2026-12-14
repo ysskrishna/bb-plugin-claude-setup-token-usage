@@ -21,13 +21,17 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
     return hostId;
   };
 
-  /** The machine a finished thread ran on, so the check uses that machine's token. */
-  const threadHostId = async (thread: { environmentId?: string | null }): Promise<string | null> => {
-    if (!thread.environmentId) return null;
+  /** Whether a finished thread ran on the primary machine; a thread whose machine cannot be told does not count. */
+  const ranOnPrimary = async (thread: { environmentId?: string | null }): Promise<boolean> => {
+    if (!thread.environmentId) return false;
     try {
-      return (await bb.sdk.environments.get({ environmentId: thread.environmentId })).hostId;
+      const [environment, primary] = await Promise.all([
+        bb.sdk.environments.get({ environmentId: thread.environmentId }),
+        primaryHostId(),
+      ]);
+      return environment.hostId === primary;
     } catch {
-      return null;
+      return false;
     }
   };
 
@@ -41,20 +45,20 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
   };
 
   /**
-   * True when Claude Code's own usage source cannot read plan usage and the
-   * machine holds a setup token, so this plugin has work to do. Without a setup
-   * token (API key, Bedrock, Vertex) the answer is always no: nothing is called.
+   * True when the primary machine holds a setup token and Claude Code's own
+   * usage source on that machine cannot read plan usage, so this plugin has
+   * work to do. Without a setup token (API key, Bedrock, Vertex) the answer is
+   * always no: nothing is called.
    */
-  const neededCache = new Map<string, { value: boolean; at: number }>();
-  const needed = async (hostId: string | null): Promise<boolean> => {
-    const target = hostId ?? (await primaryHostId().catch(() => null));
-    if (!target) return false;
-    const cached = neededCache.get(target);
-    if (cached && Date.now() - cached.at < NEEDED_CACHE_MS) return cached.value;
-    let value = await setupTokenOn(target);
+  let neededCache: { value: boolean; at: number } | null = null;
+  const needed = async (): Promise<boolean> => {
+    if (neededCache && Date.now() - neededCache.at < NEEDED_CACHE_MS) return neededCache.value;
+    const hostId = await primaryHostId().catch(() => null);
+    if (!hostId) return false;
+    let value = await setupTokenOn(hostId);
     if (value) {
       try {
-        const limits = await bb.sdk.system.usageLimits({ providerId: PROVIDER_ID });
+        const limits = await bb.sdk.system.usageLimits({ providerId: PROVIDER_ID, hostId });
         value = limits[PROVIDER_ID]?.status !== "ok";
       } catch (error) {
         bb.log.warn(
@@ -62,15 +66,15 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
         );
       }
     }
-    neededCache.set(target, { value, at: Date.now() });
+    neededCache = { value, at: Date.now() };
     return value;
   };
 
-  const runUsageCall = async (hostId: string | null): Promise<string> => {
+  const runUsageCall = async (): Promise<string> => {
     const result = await host.call(
       CHECK,
       { timeoutMs: CHECK_TIMEOUT_MS },
-      { hostId: hostId ?? (await primaryHostId()), timeoutMs: HOST_CALL_TIMEOUT_MS },
+      { hostId: await primaryHostId(), timeoutMs: HOST_CALL_TIMEOUT_MS },
     );
     if (result.status === "ok") return result.stdout;
     throw new Error(result.status === "failed" ? result.message : "No Claude setup token on this machine.");
@@ -88,8 +92,8 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
   const onThreadEnded = ({ thread }: { thread: { providerId?: string | null; environmentId?: string | null } }) => {
     if (!isClaudeTurn(thread)) return;
     // Never hold up the event: the check runs on its own.
-    threadHostId(thread)
-      .then((hostId) => collector.onTurnCompleted(hostId))
+    ranOnPrimary(thread)
+      .then((onPrimary) => (onPrimary ? collector.onTurnCompleted() : undefined))
       .catch((error) =>
         bb.log.warn(`usage check crashed: ${error instanceof Error ? error.message : "unknown error"}`),
       );
@@ -108,7 +112,7 @@ export default async function plugin(bb: BbPluginApi): Promise<void> {
     usageContract,
     {
       [LIST_RESOURCES]: async () => {
-        if (!(await needed(null))) return { resources: [] };
+        if (!(await needed())) return { resources: [] };
         return {
           resources: [
             {

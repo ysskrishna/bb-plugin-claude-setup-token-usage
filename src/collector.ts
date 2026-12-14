@@ -22,12 +22,12 @@ export interface Reading {
 export const EMPTY_READING: Reading = { version: 1, lastAttemptAt: null, observedAt: null, windows: [], error: null };
 
 interface CollectorDeps {
-  /** Runs the Claude call on a machine (null: the primary one) and returns its stream-json stdout. Rejects with a message safe to show. */
-  run(hostId: string | null): Promise<string>;
+  /** Runs the Claude call on the primary machine and returns its stream-json stdout. Rejects with a message safe to show. */
+  run(): Promise<string>;
   load(): Promise<Reading | undefined>;
   save(reading: Reading): Promise<void>;
-  /** Whether this machine uses a setup token that bb cannot read usage for, so this plugin has work to do. */
-  needed(hostId: string | null): Promise<boolean>;
+  /** Whether the primary machine uses a setup token that bb cannot read usage for, so this plugin has work to do. */
+  needed(): Promise<boolean>;
   now(): number;
   log(message: string): void;
 }
@@ -43,14 +43,14 @@ export function createCollector(deps: CollectorDeps) {
     return (await deps.load()) ?? EMPTY_READING;
   }
 
-  function collect(reason: string, hostId: string | null): Promise<Reading> {
+  function collect(reason: string): Promise<Reading> {
     if (inflight) return inflight;
     inflight = (async () => {
       const previous = await read();
       const startedAt = deps.now();
       deps.log(`usage check started (${reason})`);
       try {
-        const windows = parseRateLimitWindows(await deps.run(hostId));
+        const windows = parseRateLimitWindows(await deps.run());
         if (windows.length === 0) throw new Error("Claude replied without plan limit data.");
         const next: Reading = { version: 1, lastAttemptAt: startedAt, observedAt: deps.now(), windows, error: null };
         await deps.save(next);
@@ -72,19 +72,19 @@ export function createCollector(deps: CollectorDeps) {
   return {
     read,
 
-    /** A Claude Code turn finished on this machine. Checks only when the last check is older than ten minutes. */
-    async onTurnCompleted(hostId: string | null): Promise<void> {
+    /** A Claude Code turn finished on the primary machine. Checks only when the last check is older than ten minutes. */
+    async onTurnCompleted(): Promise<void> {
       const reading = await read();
       const now = deps.now();
       if (!isOlderThan(reading.lastAttemptAt, now, AUTO_REFRESH_MS)) {
         deps.log("turn finished: last usage check is under 10 minutes old, skipped");
         return;
       }
-      if (!(await deps.needed(hostId))) {
-        deps.log("turn finished: no setup token to check on this machine, skipped");
+      if (!(await deps.needed())) {
+        deps.log("turn finished: no setup token to check on the primary machine, skipped");
         return;
       }
-      await collect("turn finished", hostId);
+      await collect("turn finished");
     },
 
     /** The card's Refresh button. Checks at most once every 30 seconds. */
@@ -94,7 +94,7 @@ export function createCollector(deps: CollectorDeps) {
         deps.log("refresh requested: last usage check is under 30 seconds old, served the saved reading");
         return reading;
       }
-      return collect("refresh requested", null);
+      return collect("refresh requested");
     },
   };
 }

@@ -27,7 +27,7 @@ server cannot read it, but the plugin host entry (`src/host.ts`) runs on the
 machine and receives it. The server asks the host entry two things: `inspect`
 (a boolean, is a setup token present) and `check` (run `claude` and return its
 output). The host entry runs `claude` with `execFile`, a 30 second timeout and kill, and
-refuses to run unless the token starts with `sk-ant-oat`. Never print the
+refuses to run unless the token starts with `sk-ant-oat` and no other login variable is set. Never print the
 environment or the token while working on this.
 
 ## Layout
