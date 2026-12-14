@@ -52,7 +52,7 @@
     "format": "biome format --write .",
     "format:check": "biome format .",
     "knip": "knip --no-config-hints",
-    "prepare": "lefthook install",
+    "prepare": "lefthook install 1>&2 || true",
     "e2e:smoke": "node scripts/e2e/smoke.mjs"
   },
   "devDependencies": {
