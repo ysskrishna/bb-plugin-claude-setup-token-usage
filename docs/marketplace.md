@@ -5,6 +5,16 @@ repository: no pull request to [get-bb/marketplace](https://github.com/get-bb/ma
 
 Install from the listing with `bb plugin install claude-setup-token-usage`.
 
+## Listing status
+
+| Field | Value |
+| --- | --- |
+| Status | Listed |
+| Listed version | 1.1.0 |
+| Category | Agents & Providers |
+| Checked | 2026-12-16 in [report.json](https://getbb.app/marketplace/v1/index/v1/report.json) (crawl of 2026-12-15, no warnings) |
+| Listing | https://getbb.app/marketplace/claude-setup-token-usage |
+
 ## How a release reaches the marketplace
 
 1. Publish a stable version using [tag-based releases](../AGENTS.md#tag-based-releases),
