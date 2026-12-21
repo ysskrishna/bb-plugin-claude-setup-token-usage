@@ -3,6 +3,8 @@
 [![CI](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/actions/workflows/ci.yml/badge.svg)](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/actions/workflows/ci.yml)
 [![GitHub release](https://img.shields.io/github/v/release/ysskrishna/bb-plugin-claude-setup-token-usage?label=release)](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases)
 [![BB Marketplace](https://img.shields.io/badge/BB-Marketplace-181717)](https://getbb.app/marketplace/claude-setup-token-usage)
+[![Context7](https://img.shields.io/badge/Context7-docs-18181B)](https://context7.com/ysskrishna/bb-plugin-claude-setup-token-usage)
+[![Ask DeepWiki](https://img.shields.io/badge/DeepWiki-ask-18181B)](https://deepwiki.com/ysskrishna/bb-plugin-claude-setup-token-usage)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue)](LICENSE)
 [![Author site](https://img.shields.io/badge/author-ysskrishna.space-informational)](https://ysskrishna.space)
 
@@ -73,7 +75,7 @@ bb plugin install claude-setup-token-usage
 Install the stable release from [Releases](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases). Installing with a version range lets `bb plugin update` take new releases. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin.
 
 ```sh
-bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@semver:^1.0.0'
+bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@semver:^1.1.1'
 ```
 
 </details>
