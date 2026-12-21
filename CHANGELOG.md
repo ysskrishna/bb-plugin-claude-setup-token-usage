@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Add Context7 and DeepWiki documentation badges to the README.
 - Listed on [BB Marketplace](https://getbb.app/marketplace/claude-setup-token-usage) (version 1.1.0); install with `bb plugin install claude-setup-token-usage`. The listing status is recorded in `docs/marketplace.md`.
 
 ## [1.1.0] - 2026-12-15
