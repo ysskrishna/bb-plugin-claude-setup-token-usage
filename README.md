@@ -75,7 +75,7 @@ bb plugin install claude-setup-token-usage
 Install the stable release from [Releases](https://github.com/ysskrishna/bb-plugin-claude-setup-token-usage/releases). Installing with a version range lets `bb plugin update` take new releases. An exact tag such as `@vX.Y.Z` is pinned and can only be changed by removing the plugin.
 
 ```sh
-bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@semver:^1.0.0'
+bb plugin install 'git:github.com/ysskrishna/bb-plugin-claude-setup-token-usage@semver:^1.1.1'
 ```
 
 </details>
