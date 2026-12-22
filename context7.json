@@ -4,15 +4,7 @@
   "public_key": "pk_VesXVq9WjBT8ecKU9XIZz",
   "projectTitle": "BB Plugin Claude Setup Token Usage",
   "description": "Show Claude's 5-hour and weekly limits in bb's Provider usage card when Claude Code uses a setup token.",
-  "excludeFolders": [
-    "archive",
-    "archived",
-    "old",
-    "deprecated",
-    "legacy",
-    "tests",
-    ".github"
-  ],
+  "excludeFolders": ["archive", "archived", "old", "deprecated", "legacy", "tests", ".github"],
   "excludeFiles": [
     "CHANGELOG.md",
     "changelog.md",
